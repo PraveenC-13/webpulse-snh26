@@ -2,6 +2,7 @@
   "name": "webpulse-monorepo",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "description": "WebPulse: Predictive Network-Aware Web Application & LiveRoute Ops (SNH-WD-04)",
   "workspaces": [
     "packages/*",
@@ -24,6 +25,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.11",
     "concurrently": "^10.0.7",
     "eslint": "^10.16.0",
     "eslint-plugin-react-hooks": "^7.1.1",
