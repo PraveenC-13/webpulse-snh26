@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build outputs
+dist/
+build/
+*.tsbuildinfo
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Testing & benchmarks
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# Logs & caches
+*.log
+npm-debug.log*
+.eslintcache
+.vite/
+.DS_Store
+Thumbs.db
