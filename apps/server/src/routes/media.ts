@@ -34,7 +34,11 @@ function buildCameraSvg(routeId: string, quality: Quality): string {
       : '';
 
   const bitrateLabel =
-    quality === 'high' ? 'HD 1080p · 1.8 Mbps' : quality === 'medium' ? 'SD 480p · 420 Kbps' : 'LQ 240p · 85 Kbps';
+    quality === 'high'
+      ? 'HD 1080p · 1.8 Mbps'
+      : quality === 'medium'
+        ? 'SD 480p · 420 Kbps'
+        : 'LQ 240p · 85 Kbps';
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240">
   <defs>

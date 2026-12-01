@@ -6,7 +6,10 @@ export function registerStreamRoutes(app: FastifyInstance, world: TransitWorld):
     '/api/stream',
     async (req, reply) => {
       const rawInterval = Number(req.query.intervalMs ?? 1000);
-      const intervalMs = Math.min(10_000, Math.max(500, Number.isFinite(rawInterval) ? rawInterval : 1000));
+      const intervalMs = Math.min(
+        10_000,
+        Math.max(500, Number.isFinite(rawInterval) ? rawInterval : 1000),
+      );
       const compact = req.query.compact === '1' || req.query.compact === 'true';
 
       reply.raw.writeHead(200, {
