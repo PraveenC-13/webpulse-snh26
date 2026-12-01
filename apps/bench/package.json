@@ -1,0 +1,12 @@
+{
+  "name": "@webpulse/bench",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "bench": "tsx src/run-bench.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1"
+  }
+}
