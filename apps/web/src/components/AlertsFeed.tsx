@@ -12,7 +12,7 @@ export function AlertsFeed({ alerts, analytics, selectedRouteId }: AlertsFeedPro
     selectedRouteId === 'all' ? alerts : alerts.filter((a) => a.routeId === selectedRouteId);
 
   return (
-    <section className="flex h-full flex-col rounded-xl border border-slate-800 bg-slate-900/75 p-4 shadow-lg">
+    <section className="flex flex-col rounded-xl border border-slate-800 bg-slate-900/75 p-4 shadow-lg">
       <div className="mb-3 flex items-center justify-between">
         <div>
           <h2 className="text-sm font-semibold tracking-wide text-slate-100 uppercase">

@@ -119,17 +119,17 @@ export const TRANSIT_ROUTES: TransitRoute[] = [
     name: 'Amber Inner Loop',
     color: '#fbbf24',
     stations: [
-      { id: 'a1', name: 'Market Sq', x: 250, y: 120 },
-      { id: 'a2', name: 'Midtown', x: 540, y: 120 },
-      { id: 'a3', name: 'Riverfront', x: 575, y: 310 },
-      { id: 'a4', name: 'Old Town', x: 235, y: 310 },
+      { id: 'a1', name: 'Market Sq', x: 300, y: 120 },
+      { id: 'a2', name: 'Midtown', x: 520, y: 105 },
+      { id: 'a3', name: 'Riverfront', x: 535, y: 325 },
+      { id: 'a4', name: 'Old Town', x: 265, y: 325 },
     ],
     path: [
-      { x: 250, y: 120 },
-      { x: 540, y: 120 },
-      { x: 575, y: 310 },
-      { x: 235, y: 310 },
-      { x: 250, y: 120 },
+      { x: 300, y: 120 },
+      { x: 520, y: 105 },
+      { x: 535, y: 325 },
+      { x: 265, y: 325 },
+      { x: 300, y: 120 },
     ],
   },
   {
@@ -177,7 +177,13 @@ export class TransitWorld {
   }
 
   private seedInitialState(): void {
-    const fleetSpec: Array<{ id: string; callsign: string; routeId: string; progress: number; dir: 1 | -1 }> = [
+    const fleetSpec: Array<{
+      id: string;
+      callsign: string;
+      routeId: string;
+      progress: number;
+      dir: 1 | -1;
+    }> = [
       { id: 'v-101', callsign: 'BL-01', routeId: 'blue-express', progress: 0.15, dir: 1 },
       { id: 'v-102', callsign: 'BL-02', routeId: 'blue-express', progress: 0.55, dir: -1 },
       { id: 'v-103', callsign: 'BL-03', routeId: 'blue-express', progress: 0.85, dir: -1 },
@@ -267,7 +273,7 @@ export class TransitWorld {
     for (let i = 0; i < this.vehicles.length; i++) {
       const v = this.vehicles[i]!;
       const route = TRANSIT_ROUTES.find((r) => r.id === v.routeId)!;
-      const stepSize = 0.018 + ((i % 3) * 0.004);
+      const stepSize = 0.018 + (i % 3) * 0.004;
       let nextProgress = v.progress + v.direction * stepSize;
       let nextDir = v.direction;
 
@@ -282,8 +288,7 @@ export class TransitWorld {
       const pos = interpolatePath(route.path, nextProgress);
       const wave = Math.sin((this.tickCount + i * 3) / 6);
       const delaySec = Math.max(0, Math.round(25 + wave * 45 + (i % 4 === 0 ? 55 : 0)));
-      const status: VehicleStatus =
-        delaySec > 90 ? 'HOLD' : delaySec > 50 ? 'DELAYED' : 'ON_TIME';
+      const status: VehicleStatus = delaySec > 90 ? 'HOLD' : delaySec > 50 ? 'DELAYED' : 'ON_TIME';
 
       const stationIdx = Math.min(
         route.stations.length - 1,
@@ -304,8 +309,7 @@ export class TransitWorld {
 
     if (this.tickCount % 12 === 0) {
       const route = TRANSIT_ROUTES[this.tickCount % TRANSIT_ROUTES.length]!;
-      const severity: AlertSeverity =
-        this.tickCount % 24 === 0 ? 'critical' : 'warning';
+      const severity: AlertSeverity = this.tickCount % 24 === 0 ? 'critical' : 'warning';
       this.alerts.unshift({
         id: `al-${this.seq}`,
         seq: this.seq,
@@ -331,16 +335,17 @@ export class TransitWorld {
     return this.seq;
   }
 
-  getSnapshot(sinceSeq = 0, compact = false): {
+  getSnapshot(
+    sinceSeq = 0,
+    compact = false,
+  ): {
     seq: number;
     mode: 'full' | 'delta';
     vehicles: Array<Partial<Vehicle> & { id: string }>;
   } {
     const mode = sinceSeq > 0 ? 'delta' : 'full';
     const filtered =
-      sinceSeq > 0
-        ? this.vehicles.filter((v) => v.updatedSeq > sinceSeq)
-        : this.vehicles;
+      sinceSeq > 0 ? this.vehicles.filter((v) => v.updatedSeq > sinceSeq) : this.vehicles;
 
     const vehicles = compact
       ? filtered.map((v) => ({
@@ -359,9 +364,7 @@ export class TransitWorld {
 
   getAlerts(sinceSeq = 0): { seq: number; alerts: TransitAlert[] } {
     const alerts =
-      sinceSeq > 0
-        ? this.alerts.filter((a) => a.seq > sinceSeq)
-        : this.alerts.slice(0, 20);
+      sinceSeq > 0 ? this.alerts.filter((a) => a.seq > sinceSeq) : this.alerts.slice(0, 20);
     return { seq: this.seq, alerts };
   }
 
@@ -381,12 +384,8 @@ export class TransitWorld {
         routeId: route.id,
         name: route.name,
         activeVehicles: rv.length,
-        avgSpeedKmh: Math.round(
-          rv.reduce((a, v) => a + v.speedKmh, 0) / Math.max(1, rv.length),
-        ),
-        avgDelaySec: Math.round(
-          rv.reduce((a, v) => a + v.delaySec, 0) / Math.max(1, rv.length),
-        ),
+        avgSpeedKmh: Math.round(rv.reduce((a, v) => a + v.speedKmh, 0) / Math.max(1, rv.length)),
+        avgDelaySec: Math.round(rv.reduce((a, v) => a + v.delaySec, 0) / Math.max(1, rv.length)),
       };
     });
 
@@ -409,8 +408,7 @@ export class TransitWorld {
     description: string;
   }): { created: boolean; incident: IncidentReport } {
     const key =
-      input.idempotencyKey?.trim() ||
-      `srv-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      input.idempotencyKey?.trim() || `srv-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
     const existing = this.incidents.get(key);
     if (existing) {
