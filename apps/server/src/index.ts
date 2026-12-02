@@ -5,6 +5,9 @@ import compress from '@fastify/compress';
 import cors from '@fastify/cors';
 import fastifyStatic from '@fastify/static';
 import Fastify from 'fastify';
+import { ChaosEngine } from './chaos/engine.js';
+import { registerChaosMiddleware } from './chaos/middleware.js';
+import { registerChaosRoutes } from './routes/chaos.js';
 import { registerHealthRoutes } from './routes/health.js';
 import { registerIncidentRoutes } from './routes/incidents.js';
 import { registerMediaRoutes } from './routes/media.js';
@@ -17,10 +20,18 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export async function buildServer() {
   const app = Fastify({ logger: false });
   const world = new TransitWorld();
+  const chaos = new ChaosEngine();
 
   await app.register(cors, {
     origin: true,
-    exposedHeaders: ['X-Media-Quality', 'X-Payload-Mode', 'Content-Encoding'],
+    exposedHeaders: [
+      'X-Media-Quality',
+      'X-Payload-Mode',
+      'Content-Encoding',
+      'X-Chaos-Profile',
+      'X-Chaos-Phase',
+      'X-Chaos-Rtt',
+    ],
   });
 
   await app.register(compress, {
@@ -28,10 +39,13 @@ export async function buildServer() {
     threshold: 256,
   });
 
+  registerChaosMiddleware(app, chaos);
+
+  registerChaosRoutes(app, chaos);
   registerHealthRoutes(app);
   registerTransitRoutes(app, world);
   registerIncidentRoutes(app, world);
-  registerStreamRoutes(app, world);
+  registerStreamRoutes(app, world, chaos);
   registerMediaRoutes(app);
 
   const webDistDir = path.resolve(__dirname, '../../web/dist');

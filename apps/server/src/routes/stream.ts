@@ -1,7 +1,13 @@
 import type { FastifyInstance } from 'fastify';
+import type { ChaosEngine } from '../chaos/engine.js';
+import { extractChaosSessionId } from '../chaos/middleware.js';
 import type { TransitWorld } from '../sim/transit-world.js';
 
-export function registerStreamRoutes(app: FastifyInstance, world: TransitWorld): void {
+export function registerStreamRoutes(
+  app: FastifyInstance,
+  world: TransitWorld,
+  chaos: ChaosEngine,
+): void {
   app.get<{ Querystring: { intervalMs?: string; compact?: string } }>(
     '/api/stream',
     async (req, reply) => {
@@ -11,6 +17,7 @@ export function registerStreamRoutes(app: FastifyInstance, world: TransitWorld):
         Math.max(500, Number.isFinite(rawInterval) ? rawInterval : 1000),
       );
       const compact = req.query.compact === '1' || req.query.compact === 'true';
+      const sessionId = extractChaosSessionId(req);
 
       reply.raw.writeHead(200, {
         'Content-Type': 'text/event-stream',
@@ -21,6 +28,16 @@ export function registerStreamRoutes(app: FastifyInstance, world: TransitWorld):
       let lastSeq = 0;
 
       const push = () => {
+        const decision = chaos.sampleRequestDecision(sessionId);
+        if (decision.shouldDrop) {
+          if (decision.condition.outage) {
+            // Drop SSE connection on simulated hard outage so client must handle reconnect/backoff
+            clearInterval(timer);
+            reply.raw.end();
+          }
+          return;
+        }
+
         const snapshot = world.getSnapshot(lastSeq, compact);
         const alerts = world.getAlerts(lastSeq);
         lastSeq = snapshot.seq;
