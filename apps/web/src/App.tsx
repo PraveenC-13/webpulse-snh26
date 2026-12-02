@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { NetworkMonitor, type NetworkSample } from '@webpulse/core';
 import { Activity, Radio } from 'lucide-react';
 import { AlertsFeed } from './components/AlertsFeed';
+import { ChaosControls } from './components/ChaosControls';
 import { IncidentForm } from './components/IncidentForm';
 import { MediaFeed } from './components/MediaFeed';
 import { MetricsBar } from './components/MetricsBar';
@@ -17,7 +19,12 @@ import type {
 } from './lib/types';
 
 export function App() {
-  const clientRef = useRef(new BaselineApiClient());
+  const chaosSessionId = useMemo(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('chaosSession') ?? 'ops-default';
+  }, []);
+
+  const clientRef = useRef(new BaselineApiClient(chaosSessionId));
   const [routes, setRoutes] = useState<TransitRoute[]>([]);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [alerts, setAlerts] = useState<TransitAlert[]>([]);
@@ -26,6 +33,7 @@ export function App() {
   const [selectedRouteId, setSelectedRouteId] = useState('all');
   const [frameSvg, setFrameSvg] = useState<string | null>(null);
   const [frameBytes, setFrameBytes] = useState(0);
+  const [monitorSample, setMonitorSample] = useState<NetworkSample | null>(null);
   const [metrics, setMetrics] = useState<ClientMetrics>({
     totalRequests: 0,
     failedRequests: 0,
@@ -39,6 +47,23 @@ export function App() {
   const syncMetrics = useCallback(() => {
     setMetrics(clientRef.current.getMetrics());
   }, []);
+
+  useEffect(() => {
+    const monitor = new NetworkMonitor({
+      sampleIntervalMs: 1000,
+      pingEveryTicks: 2,
+      throughputEveryTicks: 6,
+      getHeaders: () => ({ 'X-Chaos-Session': chaosSessionId }),
+    });
+    const unsub = monitor.onSample((sample) => {
+      setMonitorSample(sample);
+    });
+    monitor.start();
+    return () => {
+      unsub();
+      monitor.stop();
+    };
+  }, [chaosSessionId]);
 
   const refreshData = useCallback(async () => {
     const client = clientRef.current;
@@ -129,16 +154,32 @@ export function App() {
               <div className="flex items-center gap-2">
                 <h1 className="text-base font-bold tracking-tight text-white">LiveRoute Ops</h1>
                 <span className="rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 font-mono text-[10px] font-medium text-slate-300">
-                  Day 1 · Baseline Mode
+                  Day 2 · Monitor + Chaos
                 </span>
               </div>
-              <p className="text-xs text-slate-400">
-                WebPulse Transit Command Center (Non-adaptive baseline)
-              </p>
+              <p className="text-xs text-slate-400">WebPulse Transit Command Center</p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
+            {monitorSample && (
+              <div className="hidden items-center gap-2 rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-1 font-mono text-[11px] text-slate-300 sm:flex">
+                <span>RTT {monitorSample.rttMs}ms</span>
+                <span className="text-slate-600">·</span>
+                <span>Jitter ±{monitorSample.jitterMs}ms</span>
+                <span className="text-slate-600">·</span>
+                <span>
+                  BW{' '}
+                  {monitorSample.throughputKbps >= 1000
+                    ? `${(monitorSample.throughputKbps / 1000).toFixed(1)}Mbps`
+                    : `${monitorSample.throughputKbps}Kbps`}
+                </span>
+                <span className="text-slate-600">·</span>
+                <span className={monitorSample.lossRate > 0 ? 'text-rose-400' : 'text-emerald-400'}>
+                  Loss {Math.round(monitorSample.lossRate * 100)}%
+                </span>
+              </div>
+            )}
             <span
               className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${
                 onlineStatus === 'connected'
@@ -156,14 +197,18 @@ export function App() {
       <main className="mx-auto max-w-7xl space-y-4 px-4 py-4">
         <MetricsBar metrics={metrics} modeLabel="BASELINE (OFF)" />
 
+        <ChaosControls sessionId={chaosSessionId} />
+
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-8">
-            <TransitMap
-              routes={routes}
-              vehicles={vehicles}
-              selectedRouteId={selectedRouteId}
-              onSelectRoute={setSelectedRouteId}
-            />
+            <div data-testid="transit-map">
+              <TransitMap
+                routes={routes}
+                vehicles={vehicles}
+                selectedRouteId={selectedRouteId}
+                onSelectRoute={setSelectedRouteId}
+              />
+            </div>
             <MediaFeed
               routeId={selectedRouteId}
               frameSvg={frameSvg}

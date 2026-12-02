@@ -8,6 +8,33 @@ import type {
   Vehicle,
 } from './types';
 
+export interface ChaosProfileInfo {
+  id: string;
+  name: string;
+  description: string;
+  durationSec: number;
+}
+
+export interface ChaosStatus {
+  sessionId: string;
+  active: boolean;
+  profileId: string;
+  seed: number;
+  timeScale: number;
+  loop: boolean;
+  condition: {
+    profileId: string;
+    phase: string;
+    elapsedSec: number;
+    durationSec: number;
+    rttMs: number;
+    jitterMs: number;
+    bandwidthKbps: number;
+    lossRate: number;
+    outage: boolean;
+  };
+}
+
 export class BaselineApiClient {
   private metrics: ClientMetrics = {
     totalRequests: 0,
@@ -17,16 +44,42 @@ export class BaselineApiClient {
     queuedActions: 0,
     lastRttMs: null,
   };
+  private chaosSessionId: string;
+
+  constructor(chaosSessionId = 'default') {
+    this.chaosSessionId = chaosSessionId;
+  }
+
+  getChaosSessionId(): string {
+    return this.chaosSessionId;
+  }
+
+  setChaosSessionId(id: string): void {
+    this.chaosSessionId = id;
+  }
 
   getMetrics(): ClientMetrics {
     return { ...this.metrics };
+  }
+
+  resetMetrics(): void {
+    this.metrics = {
+      totalRequests: 0,
+      failedRequests: 0,
+      bytesTransferred: 0,
+      lostActions: 0,
+      queuedActions: 0,
+      lastRttMs: null,
+    };
   }
 
   private async requestJson<T>(url: string, init?: RequestInit): Promise<T> {
     this.metrics.totalRequests += 1;
     const t0 = performance.now();
     try {
-      const res = await fetch(url, init);
+      const headers = new Headers(init?.headers);
+      headers.set('X-Chaos-Session', this.chaosSessionId);
+      const res = await fetch(url, { ...init, headers });
       const rtt = Math.round(performance.now() - t0);
       this.metrics.lastRttMs = rtt;
 
@@ -72,7 +125,9 @@ export class BaselineApiClient {
     this.metrics.totalRequests += 1;
     const t0 = performance.now();
     try {
-      const res = await fetch(`/media/cam/${encodeURIComponent(routeId)}/high?t=${Date.now()}`);
+      const res = await fetch(`/media/cam/${encodeURIComponent(routeId)}/high?t=${Date.now()}`, {
+        headers: { 'X-Chaos-Session': this.chaosSessionId },
+      });
       this.metrics.lastRttMs = Math.round(performance.now() - t0);
       if (!res.ok) {
         this.metrics.failedRequests += 1;
