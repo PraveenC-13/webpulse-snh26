@@ -45,3 +45,29 @@
 - Implement `@webpulse/core` multi-signal `Monitor` (`probes.ts`, `passive.ts`, rolling time series).
 - Build the server-side seeded **Chaos Simulator** (`train-tunnel`, `congested-wifi`, `slow-3g-cliff`, `flapping`, `rural-fade`) with per-session isolation and UI Chaos Controls.
 - Build the `@webpulse/bench` Playwright benchmark harness skeleton.
+
+---
+
+## Day 2 — Dec 2, 2026: Multi-Signal Monitor, Seeded Chaos Simulator & Benchmark Skeleton
+
+### What Was Built
+
+- **Seeded Chaos Simulator (`@webpulse/server`):** Implemented Mulberry32 deterministic PRNG (`prng.ts`), 5 scripted network degradation profiles (`train-tunnel`, `congested-wifi`, `slow-3g-cliff`, `flapping`, `rural-fade`) in `profiles.ts`, per-session `ChaosEngine` (`engine.ts`), Fastify `onRequest` / `onSend` latency, jitter, packet-drop, and bandwidth-throttling middleware (`middleware.ts`), SSE drop handling (`routes/stream.ts`), and `/api/chaos/*` control endpoints (`routes/chaos.ts`).
+- **Multi-Signal Network Monitor (`@webpulse/core`):** Implemented `runPingProbe` & `runThroughputProbe` (`monitor/probes.ts`), `PassiveSignalCollector` using `PerformanceObserver`, `online`/`offline` listeners, and optional Chromium-only `navigator.connection` hint (`monitor/passive.ts`), plus the 1Hz `NetworkMonitor` orchestrator (`monitor/index.ts`) emitting rolling `{ rttMs, throughputKbps, jitterMs, lossRate, online, source }`.
+- **Chaos Controls & Live Monitor HUD (`@webpulse/web`):** Added `ChaosControls.tsx` for interactive scenario playback (seed, loop, live phase progress bar, simulated RTT/jitter/cap/drop telemetry) and wired `NetworkMonitor` live metrics into the command center header.
+- **Benchmark Harness Skeleton (`@webpulse/bench`):** Added `scenarios.ts`, `report.ts` (mean/p95 & Markdown report generator), `run-bench.ts` Playwright runner, and `test/smoke.spec.ts`.
+
+### Key Decisions
+
+- **Session-Scoped Chaos Isolation:** Keyed chaos sessions by `X-Chaos-Session` / `?chaosSession=` so A/B split-screen frames and concurrent users share/isolate deterministic conditions without cross-talk.
+- **Bandwidth Throttling in `onSend`:** Measured response payload byte length and injected proportional transfer delay under active caps so throughput probes and camera frames exhibit genuine bandwidth degradation.
+
+### Problems Hit & Resolved
+
+- **Version Constant Test:** Bumping `WEBPULSE_VERSION` to `0.2.0` surfaced a rigid assertion in `smoke.test.ts`; updated to a semver check.
+- **Playwright Bench DOM Types:** Added `"DOM"` to `apps/bench/tsconfig.json` `lib` for `page.evaluate` browser globals.
+
+### What's Next (Day 3 — Dec 3)
+
+- Build **Predictor v1** (`features.ts`, `score.ts`, `evaluator.ts`) with EWMA, OLS RTT slope, jitter ratio, throughput decay, explainable `reasons[]`, and rolling precision/recall/lead-time tracking.
+- Add live Predicted-vs-Actual RTT SVG chart and the **WebPulse Inspector** side panel.
