@@ -1,12 +1,21 @@
 export type PolicyState = 'GOOD' | 'WARNING' | 'DEGRADED' | 'OFFLINE';
 
+export interface ConnectionHint {
+  effectiveType?: string;
+  downlinkMbps?: number;
+  rttMs?: number;
+  saveData?: boolean;
+}
+
 export interface NetworkSample {
   ts: number;
   rttMs: number;
   throughputKbps: number;
   jitterMs: number;
   lossRate: number;
+  online: boolean;
   source: 'active' | 'passive' | 'combined';
+  connectionHint: ConnectionHint | null;
 }
 
 export interface Prediction {
