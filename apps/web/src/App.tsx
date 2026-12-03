@@ -1,9 +1,22 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { NetworkMonitor, type NetworkSample } from '@webpulse/core';
+import {
+  NetworkMonitor,
+  PredictionEvaluator,
+  predictDegradation,
+  type EvaluatorMetrics,
+  type NetworkSample,
+  type PolicyState,
+  type Prediction,
+} from '@webpulse/core';
 import { Activity, Radio } from 'lucide-react';
 import { AlertsFeed } from './components/AlertsFeed';
 import { ChaosControls } from './components/ChaosControls';
 import { IncidentForm } from './components/IncidentForm';
+import {
+  InspectorPanel,
+  type PolicyActionLogEntry,
+  type RttChartPoint,
+} from './components/InspectorPanel';
 import { MediaFeed } from './components/MediaFeed';
 import { MetricsBar } from './components/MetricsBar';
 import { TransitMap } from './components/TransitMap';
@@ -18,6 +31,15 @@ import type {
   Vehicle,
 } from './lib/types';
 
+function inferPolicyState(sample: NetworkSample, pred: Prediction): PolicyState {
+  if (!sample.online || sample.lossRate >= 0.8) return 'OFFLINE';
+  if (sample.rttMs >= 420 || sample.lossRate >= 0.15 || pred.pDegradation15s >= 0.85) {
+    return 'DEGRADED';
+  }
+  if (pred.pDegradation15s >= 0.55) return 'WARNING';
+  return 'GOOD';
+}
+
 export function App() {
   const chaosSessionId = useMemo(() => {
     const params = new URLSearchParams(window.location.search);
@@ -25,6 +47,9 @@ export function App() {
   }, []);
 
   const clientRef = useRef(new BaselineApiClient(chaosSessionId));
+  const monitorRef = useRef<NetworkMonitor | null>(null);
+  const evaluatorRef = useRef(new PredictionEvaluator(15));
+
   const [routes, setRoutes] = useState<TransitRoute[]>([]);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [alerts, setAlerts] = useState<TransitAlert[]>([]);
@@ -33,7 +58,14 @@ export function App() {
   const [selectedRouteId, setSelectedRouteId] = useState('all');
   const [frameSvg, setFrameSvg] = useState<string | null>(null);
   const [frameBytes, setFrameBytes] = useState(0);
+
   const [monitorSample, setMonitorSample] = useState<NetworkSample | null>(null);
+  const [prediction, setPrediction] = useState<Prediction | null>(null);
+  const [policyState, setPolicyState] = useState<PolicyState>('GOOD');
+  const [evaluatorMetrics, setEvaluatorMetrics] = useState<EvaluatorMetrics | null>(null);
+  const [rttHistory, setRttHistory] = useState<RttChartPoint[]>([]);
+  const [actionLog, setActionLog] = useState<PolicyActionLogEntry[]>([]);
+
   const [metrics, setMetrics] = useState<ClientMetrics>({
     totalRequests: 0,
     failedRequests: 0,
@@ -55,13 +87,48 @@ export function App() {
       throughputEveryTicks: 6,
       getHeaders: () => ({ 'X-Chaos-Session': chaosSessionId }),
     });
+    monitorRef.current = monitor;
+    let prevState: PolicyState = 'GOOD';
+
     const unsub = monitor.onSample((sample) => {
+      const samples = monitor.getSamples();
+      const pred = predictDegradation(samples);
+      evaluatorRef.current.record(sample, pred);
+      const nextState = inferPolicyState(sample, pred);
+
       setMonitorSample(sample);
+      setPrediction(pred);
+      setPolicyState(nextState);
+      setEvaluatorMetrics(evaluatorRef.current.getMetrics());
+      setRttHistory((prev) => [
+        ...prev.slice(-29),
+        {
+          ts: sample.ts,
+          actualRttMs: sample.rttMs,
+          expectedRttMs: pred.expectedRttMs,
+          pDegradation15s: pred.pDegradation15s,
+        },
+      ]);
+
+      if (nextState !== prevState) {
+        prevState = nextState;
+        setActionLog((prev) => [
+          {
+            id: `${sample.ts}-${nextState}`,
+            ts: sample.ts,
+            state: nextState,
+            message: pred.reasons[0] ?? `State -> ${nextState}`,
+          },
+          ...prev.slice(0, 29),
+        ]);
+      }
     });
+
     monitor.start();
     return () => {
       unsub();
       monitor.stop();
+      monitorRef.current = null;
     };
   }, [chaosSessionId]);
 
@@ -145,7 +212,7 @@ export function App() {
   return (
     <div className="min-h-screen bg-[#060a13] text-slate-100">
       <header className="border-b border-slate-800/90 bg-slate-950/85 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-500/15 ring-1 ring-sky-500/40">
               <Activity className="h-5 w-5 text-sky-400" />
@@ -154,7 +221,7 @@ export function App() {
               <div className="flex items-center gap-2">
                 <h1 className="text-base font-bold tracking-tight text-white">LiveRoute Ops</h1>
                 <span className="rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 font-mono text-[10px] font-medium text-slate-300">
-                  Day 2 · Monitor + Chaos
+                  Day 3 · Predictor + Inspector
                 </span>
               </div>
               <p className="text-xs text-slate-400">WebPulse Transit Command Center</p>
@@ -162,24 +229,6 @@ export function App() {
           </div>
 
           <div className="flex items-center gap-2">
-            {monitorSample && (
-              <div className="hidden items-center gap-2 rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-1 font-mono text-[11px] text-slate-300 sm:flex">
-                <span>RTT {monitorSample.rttMs}ms</span>
-                <span className="text-slate-600">·</span>
-                <span>Jitter ±{monitorSample.jitterMs}ms</span>
-                <span className="text-slate-600">·</span>
-                <span>
-                  BW{' '}
-                  {monitorSample.throughputKbps >= 1000
-                    ? `${(monitorSample.throughputKbps / 1000).toFixed(1)}Mbps`
-                    : `${monitorSample.throughputKbps}Kbps`}
-                </span>
-                <span className="text-slate-600">·</span>
-                <span className={monitorSample.lossRate > 0 ? 'text-rose-400' : 'text-emerald-400'}>
-                  Loss {Math.round(monitorSample.lossRate * 100)}%
-                </span>
-              </div>
-            )}
             <span
               className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${
                 onlineStatus === 'connected'
@@ -194,13 +243,13 @@ export function App() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl space-y-4 px-4 py-4">
-        <MetricsBar metrics={metrics} modeLabel="BASELINE (OFF)" />
+      <main className="mx-auto max-w-[1440px] space-y-4 px-4 py-4">
+        <MetricsBar metrics={metrics} modeLabel="MONITORING" />
 
         <ChaosControls sessionId={chaosSessionId} />
 
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <div className="space-y-4 lg:col-span-8">
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+          <div className="space-y-4 xl:col-span-5">
             <div data-testid="transit-map">
               <TransitMap
                 routes={routes}
@@ -217,9 +266,20 @@ export function App() {
             />
           </div>
 
-          <div className="space-y-4 lg:col-span-4">
+          <div className="space-y-4 xl:col-span-3">
             <AlertsFeed alerts={alerts} analytics={analytics} selectedRouteId={selectedRouteId} />
             <IncidentForm routes={routes} incidents={incidents} onSubmit={handleIncidentSubmit} />
+          </div>
+
+          <div className="xl:col-span-4">
+            <InspectorPanel
+              sample={monitorSample}
+              prediction={prediction}
+              policyState={policyState}
+              evaluator={evaluatorMetrics}
+              history={rttHistory}
+              actionLog={actionLog}
+            />
           </div>
         </div>
       </main>
