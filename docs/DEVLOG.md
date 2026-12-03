@@ -71,3 +71,29 @@
 
 - Build **Predictor v1** (`features.ts`, `score.ts`, `evaluator.ts`) with EWMA, OLS RTT slope, jitter ratio, throughput decay, explainable `reasons[]`, and rolling precision/recall/lead-time tracking.
 - Add live Predicted-vs-Actual RTT SVG chart and the **WebPulse Inspector** side panel.
+
+---
+
+## Day 3 — Dec 3, 2026: Predictor v1, Ground-Truth Evaluator & WebPulse Inspector
+
+### What Was Built
+
+- **Explainable Predictor v1 (`@webpulse/core/predictor`):**
+  - Feature extraction (`features.ts`): EWMA RTT, OLS linear RTT trend slope (`ms/s`), jitter expansion ratio against baseline, throughput decay ratio, and recent packet loss rate.
+  - Logistic degradation scorer (`score.ts`): Outputs 15-second degradation probability `pDegradation15s`, confidence, forward-projected `expectedRttMs`, and human-readable `reasons[]` (`"RTT rising +X ms/s"`, `"Jitter Yx baseline"`, `"Throughput down Z%"`).
+  - Rolling Evaluator (`evaluator.ts`): Scores predictions against actual degradation onset within `(t, t + 15s]` to compute live `precision`, `recall`, `F1`, and episode `meanLeadTimeSec`.
+- **WebPulse Inspector Panel (`@webpulse/web`):** Added `InspectorPanel.tsx` displaying live health gauge (`0-100`), `P(Degrade 15s)` & confidence, live SVG Predicted-vs-Actual RTT dual-line chart with `420ms` SLO threshold, explainable `"Why Predictor Fired"` list, rolling precision/recall/lead-time bar, and timestamped policy log.
+
+### Key Decisions
+
+- **Explainable Logistic Scorer over Black-Box Weights:** Kept Predictor v1 transparent and deterministic so operators (and judges) immediately see _which_ physical signal drove each `WARNING` transition.
+- **Non-Degraded Pending Window in Evaluator:** Evaluated predictions starting only from non-degraded timestamps so recall and lead time measure genuine advance forecasting rather than trivial mid-outage alerts.
+
+### Verification Metrics
+
+- **Predictor Unit Tests (`packages/webpulse/test/predictor.test.ts`):** Verified nominal link stays `< 0.25` risk, warning ramp triggers `>= 0.55` before outage onset, and synthetic tunnel run achieves positive lead time (`>= 2s`) and high precision.
+- **Total Unit Tests:** 5 files, 10 tests passing.
+
+### What's Next (Day 4 — Dec 4)
+
+- Implement the **Policy Engine** with hysteresis and all **7 Actuators** (Service Worker prefetch, Priority request queue, Adaptive sync + delta payloads, Media quality ladder, Compression/compact payloads, IndexedDB SWR/offline-first cache, Local Web Worker compute offload) plus the zero-loss **Offline Outbox**.

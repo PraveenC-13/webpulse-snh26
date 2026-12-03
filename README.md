@@ -62,7 +62,7 @@ npm run build
 
 - [x] **Day 1 (Dec 1):** Monorepo scaffold, ESLint/Prettier/Vitest/Playwright, GitHub Actions CI, Fastify `TransitWorld` API + SSE + media variants, LiveRoute Ops baseline UI (`day-1`)
 - [x] **Day 2 (Dec 2):** `@webpulse/core` Monitor + Seeded Chaos Simulator + Playwright benchmark skeleton (`day-2`)
-- [ ] **Day 3 (Dec 3):** Predictor v1 + live predicted-vs-actual RTT chart + WebPulse Inspector panel (`day-3`)
+- [x] **Day 3 (Dec 3):** Predictor v1 + live predicted-vs-actual RTT chart + WebPulse Inspector panel (`day-3`)
 - [ ] **Day 4 (Dec 4):** Policy engine + all 7 actuators + Service Worker + Web Worker + offline outbox (`day-4`)
 - [ ] **Day 5 (Dec 5):** A/B split-screen mode, full `N>=10` benchmarks, `/benchmark` page, single-host deployment, README metrics & demo script (`day-5`)
 - [ ] **Day 6 (Dec 6):** Buffer, live production verification & final submission checks (`day-6`)
