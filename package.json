@@ -15,7 +15,7 @@
     "lint": "eslint .",
     "format:check": "prettier --check .",
     "format": "prettier --write .",
-    "typecheck": "npm run typecheck --workspaces --if-present",
+    "typecheck": "npm run build -w @webpulse/core && npm run typecheck --workspaces --if-present",
     "test": "vitest run",
     "test:e2e": "playwright test --config=apps/bench/playwright.config.ts",
     "bench": "npm run bench -w @webpulse/bench"
