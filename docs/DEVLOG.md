@@ -97,3 +97,31 @@
 ### What's Next (Day 4 — Dec 4)
 
 - Implement the **Policy Engine** with hysteresis and all **7 Actuators** (Service Worker prefetch, Priority request queue, Adaptive sync + delta payloads, Media quality ladder, Compression/compact payloads, IndexedDB SWR/offline-first cache, Local Web Worker compute offload) plus the zero-loss **Offline Outbox**.
+
+---
+
+## Day 4 — Dec 4, 2026: Policy Engine, All 7 Actuators, Service Worker & Offline Outbox
+
+### What Was Built
+
+- **Policy Engine (`@webpulse/core/actuators/policy-engine.ts`):** Hysteresis-protected state machine mapping `GOOD / WARNING / DEGRADED / OFFLINE` to unified actuator directives (immediate escalation on degradation, 3-tick cooldown on step-down recovery).
+- **All 7 Proactive Actuators (`@webpulse/core/actuators` & `/sw.js`):**
+  1. **Service Worker Prefetch (`sw-bridge.ts` + `public/sw.js`):** Prefetches `/api/routes`, `/api/vehicles?compact=1`, and poster frames on `WARNING` transition; isolates caching strictly to `X-WebPulse-SW: 1` requests so Baseline mode stays uncached.
+  2. **Priority Request Queue (`priority-queue.ts`):** Deduplicates in-flight GETs, defers `background` tasks during degradation, and retries `critical` tasks with exponential backoff.
+  3. **Adaptive Sync (`adaptive-sync.ts`):** Steps sync cadence (`1s -> 2.5s -> 5s -> paused offline`) and switches full snapshots to `sinceSeq` delta payloads.
+  4. **Media Quality Ladder (`media-ladder.ts`):** Automatically steps corridor camera feed across `high / medium / low / poster` with conservative upgrade hysteresis.
+  5. **Compression & Payload Minimization:** Fastify `@fastify/compress` (br/gzip) paired with `compact=1` minimal field projection under `DEGRADED`/`OFFLINE`.
+  6. **IndexedDB + SW Cache (`cache-store.ts`):** Stale-while-revalidate during `WARNING` and automatic `cache-first` offline fallback on `DEGRADED`/`OFFLINE`.
+  7. **Local Compute Offload (`compute-bridge.ts`):** Shifts corridor KPI and delay aggregation off-main-thread to a Web Worker over cached fleet snapshots (`computedBy: 'local-worker'`).
+- **Zero-Loss Offline Outbox (`outbox.ts` + `IncidentForm.tsx` + `apps/bench/test/offline-outbox.spec.ts`):** Persists failed/offline incident dispatches in IndexedDB with UUID `idempotencyKey`s and flushes automatically on recovery.
+
+### Verification Metrics
+
+- **Unit Tests (`policy-engine.test.ts`):** Verified hysteresis cooldown, background deferral/flush, media ladder stepping, delta merging, local analytics computation, and outbox replay.
+- **Total Unit Tests:** 6 files, 15 tests passing.
+
+### What's Next (Day 5 — Dec 5)
+
+- Build the **A/B Split-Screen Hero View** (`/ab`) and **/benchmark** visualization page.
+- Execute full `N >= 10` Playwright benchmarks across all 5 chaos profiles and E2E specs.
+- Complete architecture & demo-script docs, verify single-host production serving, and submit.
