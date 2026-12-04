@@ -1,5 +1,11 @@
-import type { EvaluatorMetrics, NetworkSample, PolicyState, Prediction } from '@webpulse/core';
-import { Brain, Gauge, ShieldAlert, Zap } from 'lucide-react';
+import type {
+  EvaluatorMetrics,
+  NetworkSample,
+  PolicyDecision,
+  PolicyState,
+  Prediction,
+} from '@webpulse/core';
+import { Brain, Cpu, Database, Gauge, ShieldAlert, Zap } from 'lucide-react';
 
 export interface RttChartPoint {
   ts: number;
@@ -18,6 +24,7 @@ export interface PolicyActionLogEntry {
 interface InspectorPanelProps {
   sample: NetworkSample | null;
   prediction: Prediction | null;
+  decision: PolicyDecision | null;
   policyState: PolicyState;
   evaluator: EvaluatorMetrics | null;
   history: RttChartPoint[];
@@ -27,6 +34,7 @@ interface InspectorPanelProps {
 export function InspectorPanel({
   sample,
   prediction,
+  decision,
   policyState,
   evaluator,
   history,
@@ -73,7 +81,7 @@ export function InspectorPanel({
               WebPulse Inspector
             </h2>
             <p className="text-[11px] text-slate-400">
-              15s Horizon Predictor &amp; Policy Telemetry
+              15s Horizon Predictor &amp; Active Actuators
             </p>
           </div>
         </div>
@@ -112,6 +120,45 @@ export function InspectorPanel({
           </div>
         </div>
       </div>
+
+      {/* Active Policy Actuators Matrix */}
+      {decision && (
+        <div className="grid grid-cols-2 gap-1.5 rounded-lg border border-slate-800 bg-slate-950/75 p-2.5 font-mono text-[10px]">
+          <div className="flex items-center justify-between rounded bg-slate-900/90 px-2 py-1">
+            <span className="text-slate-400">Sync</span>
+            <span className="text-sky-300">
+              {decision.syncMode} (
+              {decision.syncIntervalMs > 0 ? `${decision.syncIntervalMs}ms` : 'paused'})
+            </span>
+          </div>
+          <div className="flex items-center justify-between rounded bg-slate-900/90 px-2 py-1">
+            <span className="text-slate-400">Media</span>
+            <span className="text-amber-300 uppercase">{decision.mediaQuality}</span>
+          </div>
+          <div className="flex items-center justify-between rounded bg-slate-900/90 px-2 py-1">
+            <span className="flex items-center gap-1 text-slate-400">
+              <Database className="h-2.5 w-2.5" /> Cache
+            </span>
+            <span className="text-emerald-300">{decision.cacheStrategy}</span>
+          </div>
+          <div className="flex items-center justify-between rounded bg-slate-900/90 px-2 py-1">
+            <span className="flex items-center gap-1 text-slate-400">
+              <Cpu className="h-2.5 w-2.5" /> Compute
+            </span>
+            <span className="text-purple-300">{decision.computeLocation}</span>
+          </div>
+          <div className="flex items-center justify-between rounded bg-slate-900/90 px-2 py-1">
+            <span className="text-slate-400">Payload</span>
+            <span className="text-slate-200">{decision.payloadMode}</span>
+          </div>
+          <div className="flex items-center justify-between rounded bg-slate-900/90 px-2 py-1">
+            <span className="text-slate-400">BG Defer</span>
+            <span className={decision.deferBackground ? 'text-amber-300' : 'text-slate-400'}>
+              {decision.deferBackground ? 'ACTIVE' : 'OFF'}
+            </span>
+          </div>
+        </div>
+      )}
 
       {/* Predicted vs Actual RTT Chart */}
       <div className="rounded-lg border border-slate-800 bg-slate-950/80 p-2.5">

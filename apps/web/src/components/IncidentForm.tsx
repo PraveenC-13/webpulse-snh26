@@ -1,25 +1,29 @@
 import { useState, type FormEvent } from 'react';
-import { CheckCircle2, Send, AlertCircle } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Clock, Send } from 'lucide-react';
 import type { AlertSeverity, IncidentReport, TransitRoute } from '../lib/types';
 
 interface IncidentFormProps {
   routes: TransitRoute[];
   incidents: IncidentReport[];
+  queuedCount?: number;
   onSubmit: (input: {
     title: string;
     routeId: string;
     severity: AlertSeverity;
     description: string;
-  }) => Promise<void>;
+  }) => Promise<{ queued?: boolean } | void>;
 }
 
-export function IncidentForm({ routes, incidents, onSubmit }: IncidentFormProps) {
+export function IncidentForm({ routes, incidents, queuedCount = 0, onSubmit }: IncidentFormProps) {
   const [title, setTitle] = useState('');
   const [routeId, setRouteId] = useState('blue-express');
   const [severity, setSeverity] = useState<AlertSeverity>('warning');
   const [description, setDescription] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [feedback, setFeedback] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
+  const [feedback, setFeedback] = useState<{
+    kind: 'ok' | 'queued' | 'err';
+    text: string;
+  } | null>(null);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -27,7 +31,7 @@ export function IncidentForm({ routes, incidents, onSubmit }: IncidentFormProps)
     setSubmitting(true);
     setFeedback(null);
     try {
-      await onSubmit({
+      const res = await onSubmit({
         title: title.trim(),
         routeId,
         severity,
@@ -35,7 +39,14 @@ export function IncidentForm({ routes, incidents, onSubmit }: IncidentFormProps)
       });
       setTitle('');
       setDescription('');
-      setFeedback({ kind: 'ok', text: 'Incident dispatched to operations center.' });
+      if (res && res.queued) {
+        setFeedback({
+          kind: 'queued',
+          text: 'Saved locally in Offline Outbox — will replay automatically on reconnect.',
+        });
+      } else {
+        setFeedback({ kind: 'ok', text: 'Incident dispatched to operations center.' });
+      }
     } catch (err) {
       setFeedback({
         kind: 'err',
@@ -48,13 +59,21 @@ export function IncidentForm({ routes, incidents, onSubmit }: IncidentFormProps)
 
   return (
     <section className="rounded-xl border border-slate-800 bg-slate-900/75 p-4 shadow-lg">
-      <div className="mb-3">
-        <h2 className="text-sm font-semibold tracking-wide text-slate-100 uppercase">
-          Incident Dispatch Form
-        </h2>
-        <p className="text-xs text-slate-400">
-          Critical operator actions — must survive network degradation
-        </p>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <div>
+          <h2 className="text-sm font-semibold tracking-wide text-slate-100 uppercase">
+            Incident Dispatch Form
+          </h2>
+          <p className="text-xs text-slate-400">
+            Critical operator actions — must survive network degradation
+          </p>
+        </div>
+        {queuedCount > 0 && (
+          <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-300">
+            <Clock className="h-3 w-3" />
+            {queuedCount} queued
+          </span>
+        )}
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-3">
@@ -136,11 +155,15 @@ export function IncidentForm({ routes, incidents, onSubmit }: IncidentFormProps)
             className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-xs ${
               feedback.kind === 'ok'
                 ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
-                : 'border-rose-500/30 bg-rose-500/10 text-rose-300'
+                : feedback.kind === 'queued'
+                  ? 'border-amber-500/30 bg-amber-500/10 text-amber-300'
+                  : 'border-rose-500/30 bg-rose-500/10 text-rose-300'
             }`}
           >
             {feedback.kind === 'ok' ? (
               <CheckCircle2 className="h-4 w-4 shrink-0" />
+            ) : feedback.kind === 'queued' ? (
+              <Clock className="h-4 w-4 shrink-0" />
             ) : (
               <AlertCircle className="h-4 w-4 shrink-0" />
             )}
@@ -161,7 +184,13 @@ export function IncidentForm({ routes, incidents, onSubmit }: IncidentFormProps)
                 className="flex items-center justify-between rounded border border-slate-800 bg-slate-950/70 px-2.5 py-1.5 text-xs"
               >
                 <span className="truncate font-medium text-slate-200">{inc.title}</span>
-                <span className="ml-2 shrink-0 rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[10px] text-emerald-300">
+                <span
+                  className={`ml-2 shrink-0 rounded px-1.5 py-0.5 font-mono text-[10px] ${
+                    inc.status === 'QUEUED_OUTBOX'
+                      ? 'bg-amber-500/15 text-amber-300'
+                      : 'bg-emerald-500/15 text-emerald-300'
+                  }`}
+                >
                   {inc.status}
                 </span>
               </div>

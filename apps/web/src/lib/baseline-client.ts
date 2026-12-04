@@ -45,9 +45,28 @@ export class BaselineApiClient {
     lastRttMs: null,
   };
   private chaosSessionId: string;
+  private latenciesMs: number[] = [];
 
   constructor(chaosSessionId = 'default') {
     this.chaosSessionId = chaosSessionId;
+  }
+
+  getBenchStats(): {
+    totalRequests: number;
+    failedRequests: number;
+    bytesTransferred: number;
+    lostActions: number;
+    p95LatencyMs: number;
+  } {
+    const sorted = [...this.latenciesMs].sort((a, b) => a - b);
+    const idx = Math.min(sorted.length - 1, Math.ceil(sorted.length * 0.95) - 1);
+    return {
+      totalRequests: this.metrics.totalRequests,
+      failedRequests: this.metrics.failedRequests,
+      bytesTransferred: this.metrics.bytesTransferred,
+      lostActions: this.metrics.lostActions,
+      p95LatencyMs: sorted.length > 0 ? (sorted[idx] ?? 0) : 0,
+    };
   }
 
   getChaosSessionId(): string {
@@ -82,6 +101,7 @@ export class BaselineApiClient {
       const res = await fetch(url, { ...init, headers });
       const rtt = Math.round(performance.now() - t0);
       this.metrics.lastRttMs = rtt;
+      this.latenciesMs.push(rtt);
 
       if (!res.ok) {
         this.metrics.failedRequests += 1;
@@ -128,7 +148,9 @@ export class BaselineApiClient {
       const res = await fetch(`/media/cam/${encodeURIComponent(routeId)}/high?t=${Date.now()}`, {
         headers: { 'X-Chaos-Session': this.chaosSessionId },
       });
-      this.metrics.lastRttMs = Math.round(performance.now() - t0);
+      const rtt = Math.round(performance.now() - t0);
+      this.metrics.lastRttMs = rtt;
+      this.latenciesMs.push(rtt);
       if (!res.ok) {
         this.metrics.failedRequests += 1;
         throw new Error(`HTTP ${res.status}`);

@@ -50,7 +50,7 @@ export interface IncidentReport {
   severity: AlertSeverity;
   description: string;
   ts: number;
-  status: 'ACKNOWLEDGED' | 'DISPATCHED';
+  status: 'ACKNOWLEDGED' | 'DISPATCHED' | 'QUEUED_OUTBOX';
 }
 
 export interface CorridorAnalytics {
