@@ -67,9 +67,10 @@ export class WebPulseApiClient {
     lastRttMs: null,
   };
 
-  constructor(chaosSessionId = 'default') {
+  constructor(chaosSessionId = 'default', options?: { sampleIntervalMs?: number }) {
     this.chaosSessionId = chaosSessionId;
     this.cache = new CacheStore(`wp-${chaosSessionId}`);
+    const sampleIntervalMs = options?.sampleIntervalMs ?? 1000;
     this.latestDecision = this.policy.evaluate(
       {
         ts: Date.now(),
@@ -104,9 +105,9 @@ export class WebPulseApiClient {
     });
 
     this.monitor = new NetworkMonitor({
-      sampleIntervalMs: 1000,
-      pingEveryTicks: 2,
-      throughputEveryTicks: 6,
+      sampleIntervalMs,
+      pingEveryTicks: sampleIntervalMs < 800 ? 1 : 2,
+      throughputEveryTicks: sampleIntervalMs < 800 ? 6 : 8,
       getHeaders: () => ({ 'X-Chaos-Session': this.chaosSessionId }),
     });
   }
@@ -150,10 +151,11 @@ export class WebPulseApiClient {
         this.prefetchedWarning = false;
       }
 
-      if (decision.state === 'GOOD' || decision.state === 'WARNING') {
-        if (this.outbox.pendingCount() > 0) {
-          void this.flushOutbox();
-        }
+      if (
+        (decision.state === 'GOOD' || decision.state === 'WARNING' || sample.online) &&
+        this.outbox.pendingCount() > 0
+      ) {
+        void this.flushOutbox();
       }
 
       this.metrics.queuedActions = this.outbox.pendingCount();
@@ -387,10 +389,10 @@ export class WebPulseApiClient {
     const cacheKey = `media:${routeId}:${quality}`;
     const fallbackPosterKey = `media:${routeId}:poster`;
 
-    if (this.latestDecision.syncMode === 'offline-cache') {
+    if (this.latestDecision.cacheStrategy === 'cache-first') {
       const cached =
-        (await this.cache.get<{ svg: string; bytes: number }>(fallbackPosterKey)) ??
-        (await this.cache.get<{ svg: string; bytes: number }>(cacheKey));
+        (await this.cache.get<{ svg: string; bytes: number }>(cacheKey)) ??
+        (await this.cache.get<{ svg: string; bytes: number }>(fallbackPosterKey));
       if (cached) {
         return { ...cached.value, quality: `${quality} (cached)` };
       }

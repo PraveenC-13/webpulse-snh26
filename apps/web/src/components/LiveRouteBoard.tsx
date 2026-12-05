@@ -30,6 +30,7 @@ interface LiveRouteBoardProps {
   compact?: boolean;
   showInspector?: boolean;
   publishBenchGlobals?: boolean;
+  fastMonitor?: boolean;
 }
 
 export function LiveRouteBoard({
@@ -38,6 +39,7 @@ export function LiveRouteBoard({
   compact = false,
   showInspector = true,
   publishBenchGlobals = false,
+  fastMonitor = false,
 }: LiveRouteBoardProps) {
   const baselineRef = useRef<BaselineApiClient | null>(null);
   const webpulseRef = useRef<WebPulseApiClient | null>(null);
@@ -113,7 +115,9 @@ export function LiveRouteBoard({
 
   useEffect(() => {
     if (mode === 'webpulse') {
-      const client = new WebPulseApiClient(chaosSessionId);
+      const client = new WebPulseApiClient(chaosSessionId, {
+        sampleIntervalMs: fastMonitor ? 450 : 1000,
+      });
       webpulseRef.current = client;
       baselineRef.current = null;
 
@@ -162,22 +166,20 @@ export function LiveRouteBoard({
     return () => {
       baselineRef.current = null;
     };
-  }, [mode, chaosSessionId]);
+  }, [mode, chaosSessionId, fastMonitor]);
 
   const refreshData = useCallback(async () => {
     try {
       if (mode === 'webpulse' && webpulseRef.current) {
         const c = webpulseRef.current;
-        const [vehRes, alRes, anRes, incRes] = await Promise.all([
+        const [vehRes, alRes, anRes] = await Promise.all([
           c.fetchVehicles(),
           c.fetchAlerts(),
           c.fetchAnalytics(),
-          c.fetchIncidents(),
         ]);
         setVehicles(vehRes.vehicles);
         setAlerts(alRes.alerts);
         setAnalytics(anRes);
-        setIncidents(incRes);
       } else if (baselineRef.current) {
         const b = baselineRef.current;
         const [vehRes, alRes, anRes] = await Promise.all([
