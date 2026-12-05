@@ -125,3 +125,28 @@
 - Build the **A/B Split-Screen Hero View** (`/ab`) and **/benchmark** visualization page.
 - Execute full `N >= 10` Playwright benchmarks across all 5 chaos profiles and E2E specs.
 - Complete architecture & demo-script docs, verify single-host production serving, and submit.
+
+---
+
+## Day 5 — Dec 5, 2026: A/B Split-Screen Hero Mode, Full N=10 Benchmarks & Release Docs
+
+### What Was Built
+
+- **A/B Split-Screen Hero View (`/ab` — `ABSplitPage.tsx`):** Side-by-side comparison running Baseline (`WebPulse OFF`) on the left and WebPulse (`WebPulse ON`) on the right under the exact same seeded `chaosSessionId` and shared `ChaosControls`.
+- **Benchmark Visualization Page (`/benchmark` — `BenchmarkPage.tsx`):** Loads `benchmark-results.json` and renders summary KPI cards, per-scenario Failed Requests & Bytes Transferred comparison charts, and the full mean/p95 metrics table.
+- **Single-Host Production Packaging:** Added `render.yaml` and `Dockerfile` for one-click single-host deployment (`npm ci && npm run build && npm start`).
+- **Complete Documentation:** Wrote `docs/architecture.md`, `docs/demo-script.md`, updated `README.md` with full results, screenshots, architecture, and limitations.
+
+### Real N=10 Playwright Benchmark Results (5 Scenarios × 2 Modes × 10 Runs = 100 Runs, `timeScale=4x`)
+
+- **`train-tunnel`:** Failed Requests `11.4 -> 2.1` (-81.6%), Bytes `68.1 -> 55.6 KB` (-18.4%), Lost Actions `1.0 -> 0`, Predictor `100%` precision / `1.5s` lead time (`~6.0s` at `1x`).
+- **`congested-wifi`:** Failed Requests `3.0 -> 1.0` (-66.7%), Bytes `93.1 -> 61.1 KB` (-34.4%), Lost Actions `0.3 -> 0`, p95 Latency `838.8 -> 619.7 ms`, Predictor `100%` precision / `1.5s` lead time.
+- **`slow-3g-cliff`:** Failed Requests `2.2 -> 0.9` (-59.1%), Bytes `97.2 -> 62.5 KB` (-35.7%), Lost Actions `0.1 -> 0`, p95 Latency `1517.7 -> 920.2 ms`, Predictor `100%` precision / `1.2s` lead time.
+- **`flapping`:** Failed Requests `11.2 -> 5.8` (-48.2%), Bytes `65.8 -> 49.9 KB` (-24.2%), Lost Actions `0.3 -> 0`, Predictor `100%` precision / `1.6s` lead time.
+- **`rural-fade`:** Failed Requests `5.4 -> 3.6` (-33.3%), Bytes `85.4 -> 68.2 KB` (-20.1%), p95 Latency `959.7 -> 625.5 ms`, Predictor `100%` precision / `1.5s` lead time.
+
+### Verification
+
+- **Unit Tests:** 6 files, 15 tests passing (`vitest run`).
+- **Playwright E2E:** 2 specs (`smoke.spec.ts`, `offline-outbox.spec.ts`) passing (`9.7s`).
+- **Production Verification:** Verified `/`, `/ab`, and `/benchmark` live on single-host Fastify (`http://127.0.0.1:3001`) with zero page errors.
