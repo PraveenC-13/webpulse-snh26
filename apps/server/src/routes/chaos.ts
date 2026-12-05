@@ -1,11 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import type { ChaosEngine, ManualChaosOverride } from '../chaos/engine.js';
 import { extractChaosSessionId } from '../chaos/middleware.js';
-import {
-  CHAOS_PROFILES,
-  CHAOS_PROFILE_LIST,
-  type ChaosProfileId,
-} from '../chaos/profiles.js';
+import { CHAOS_PROFILES, CHAOS_PROFILE_LIST, type ChaosProfileId } from '../chaos/profiles.js';
 
 interface StartChaosBody {
   profileId?: string;

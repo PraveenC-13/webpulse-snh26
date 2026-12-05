@@ -1,9 +1,5 @@
 import { hashStringSeed, SeededRng } from './prng.js';
-import {
-  CHAOS_PROFILES,
-  type ChaosCondition,
-  type ChaosProfileId,
-} from './profiles.js';
+import { CHAOS_PROFILES, type ChaosCondition, type ChaosProfileId } from './profiles.js';
 
 export interface ManualChaosOverride {
   rttMs: number;

@@ -22,8 +22,7 @@ type SampleListener = (sample: NetworkSample) => void;
 function computeStdDev(values: number[]): number {
   if (values.length < 2) return 0;
   const mean = values.reduce((a, b) => a + b, 0) / values.length;
-  const variance =
-    values.reduce((acc, v) => acc + (v - mean) * (v - mean), 0) / values.length;
+  const variance = values.reduce((acc, v) => acc + (v - mean) * (v - mean), 0) / values.length;
   return Math.round(Math.sqrt(variance));
 }
 
@@ -48,10 +47,10 @@ export class NetworkMonitor {
 
   constructor(options?: MonitorOptions) {
     this.pingUrl = options?.pingUrl ?? '/api/ping';
-    this.probeUrl = options?.probeUrl ?? '/api/probe?bytes=16384';
+    this.probeUrl = options?.probeUrl ?? '/api/probe?bytes=4096';
     this.sampleIntervalMs = options?.sampleIntervalMs ?? 1000;
     this.pingEveryTicks = options?.pingEveryTicks ?? 2;
-    this.throughputEveryTicks = options?.throughputEveryTicks ?? 6;
+    this.throughputEveryTicks = options?.throughputEveryTicks ?? 8;
     this.maxSamples = options?.maxSamples ?? 120;
     this.fetchFn = options?.fetchFn;
     this.getHeaders = options?.getHeaders;
@@ -101,7 +100,7 @@ export class NetworkMonitor {
     let ranActivePing = false;
     let ranPassiveObserved = false;
 
-    if (tickIdx % this.pingEveryTicks === 0) {
+    if (tickIdx % this.pingEveryTicks === 0 || this.activeProbeFailureStreak > 0) {
       ranActivePing = true;
       const ping = await runPingProbe(this.pingUrl, {
         fetchFn: this.fetchFn,
@@ -121,7 +120,7 @@ export class NetworkMonitor {
       }
     }
 
-    if (tickIdx % this.throughputEveryTicks === 0) {
+    if (tickIdx % this.throughputEveryTicks === 0 && this.activeProbeFailureStreak === 0) {
       const probe = await runThroughputProbe(this.probeUrl, {
         fetchFn: this.fetchFn,
         headers,
@@ -145,8 +144,7 @@ export class NetworkMonitor {
       passiveRecent.length > 0
         ? Math.round(
             0.55 * this.lastActiveRttMs +
-              0.45 *
-                (passiveRecent.reduce((acc, o) => acc + o.rttMs, 0) / passiveRecent.length),
+              0.45 * (passiveRecent.reduce((acc, o) => acc + o.rttMs, 0) / passiveRecent.length),
           )
         : this.lastActiveRttMs;
 
@@ -167,11 +165,7 @@ export class NetworkMonitor {
           : 0;
 
     const source: NetworkSample['source'] =
-      ranActivePing && ranPassiveObserved
-        ? 'combined'
-        : ranActivePing
-          ? 'active'
-          : 'passive';
+      ranActivePing && ranPassiveObserved ? 'combined' : ranActivePing ? 'active' : 'passive';
 
     const sample: NetworkSample = {
       ts: now,

@@ -1,9 +1,5 @@
 export type ChaosProfileId =
-  | 'train-tunnel'
-  | 'congested-wifi'
-  | 'slow-3g-cliff'
-  | 'flapping'
-  | 'rural-fade';
+  'train-tunnel' | 'congested-wifi' | 'slow-3g-cliff' | 'flapping' | 'rural-fade';
 
 export interface ChaosCondition {
   profileId: ChaosProfileId | 'healthy' | 'manual';
@@ -22,7 +18,9 @@ export interface ChaosProfileMeta {
   name: string;
   description: string;
   durationSec: number;
-  evaluate: (elapsedSec: number) => Omit<ChaosCondition, 'profileId' | 'elapsedSec' | 'durationSec'>;
+  evaluate: (
+    elapsedSec: number,
+  ) => Omit<ChaosCondition, 'profileId' | 'elapsedSec' | 'durationSec'>;
 }
 
 function lerp(a: number, b: number, t: number): number {
@@ -38,7 +36,14 @@ export const CHAOS_PROFILES: Record<ChaosProfileId, ChaosProfileMeta> = {
     durationSec: 36,
     evaluate: (t) => {
       if (t < 5) {
-        return { phase: 'normal', rttMs: 35, jitterMs: 6, bandwidthKbps: 25000, lossRate: 0, outage: false };
+        return {
+          phase: 'normal',
+          rttMs: 35,
+          jitterMs: 6,
+          bandwidthKbps: 25000,
+          lossRate: 0,
+          outage: false,
+        };
       }
       if (t < 11) {
         const k = (t - 5) / 6;
@@ -80,7 +85,14 @@ export const CHAOS_PROFILES: Record<ChaosProfileId, ChaosProfileMeta> = {
     durationSec: 32,
     evaluate: (t) => {
       if (t < 4) {
-        return { phase: 'normal', rttMs: 38, jitterMs: 8, bandwidthKbps: 20000, lossRate: 0, outage: false };
+        return {
+          phase: 'normal',
+          rttMs: 38,
+          jitterMs: 8,
+          bandwidthKbps: 20000,
+          lossRate: 0,
+          outage: false,
+        };
       }
       if (t < 11) {
         const k = (t - 4) / 7;
@@ -123,7 +135,14 @@ export const CHAOS_PROFILES: Record<ChaosProfileId, ChaosProfileMeta> = {
     durationSec: 32,
     evaluate: (t) => {
       if (t < 4) {
-        return { phase: '4g-baseline', rttMs: 42, jitterMs: 7, bandwidthKbps: 18000, lossRate: 0, outage: false };
+        return {
+          phase: '4g-baseline',
+          rttMs: 42,
+          jitterMs: 7,
+          bandwidthKbps: 18000,
+          lossRate: 0,
+          outage: false,
+        };
       }
       if (t < 10) {
         const k = (t - 4) / 6;
@@ -165,7 +184,14 @@ export const CHAOS_PROFILES: Record<ChaosProfileId, ChaosProfileMeta> = {
     durationSec: 32,
     evaluate: (t) => {
       if (t < 4) {
-        return { phase: 'stable-init', rttMs: 36, jitterMs: 6, bandwidthKbps: 22000, lossRate: 0, outage: false };
+        return {
+          phase: 'stable-init',
+          rttMs: 36,
+          jitterMs: 6,
+          bandwidthKbps: 22000,
+          lossRate: 0,
+          outage: false,
+        };
       }
       if (t < 8) {
         const k = (t - 4) / 4;
@@ -207,7 +233,14 @@ export const CHAOS_PROFILES: Record<ChaosProfileId, ChaosProfileMeta> = {
     durationSec: 34,
     evaluate: (t) => {
       if (t < 4) {
-        return { phase: 'tower-near', rttMs: 40, jitterMs: 6, bandwidthKbps: 20000, lossRate: 0, outage: false };
+        return {
+          phase: 'tower-near',
+          rttMs: 40,
+          jitterMs: 6,
+          bandwidthKbps: 20000,
+          lossRate: 0,
+          outage: false,
+        };
       }
       if (t < 22) {
         const k = (t - 4) / 18;

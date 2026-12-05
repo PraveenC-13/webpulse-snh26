@@ -49,7 +49,7 @@ export class PassiveSignalCollector {
   private readonly urlFilter: (url: string) => boolean;
 
   constructor(options?: { windowMs?: number; urlFilter?: (url: string) => boolean }) {
-    this.windowMs = options?.windowMs ?? 12_000;
+    this.windowMs = options?.windowMs ?? 6_000;
     this.urlFilter =
       options?.urlFilter ??
       ((url: string) =>
