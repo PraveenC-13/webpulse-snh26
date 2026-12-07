@@ -147,7 +147,8 @@ npm run bench        # Reproduces N=10 benchmark suite -> docs/benchmark-results
 - [x] **Day 3 (Dec 3):** Predictor v1 + live predicted-vs-actual RTT chart + WebPulse Inspector panel (`day-3`)
 - [x] **Day 4 (Dec 4):** Policy engine + all 7 actuators + Service Worker + Web Worker + offline outbox (`day-4`)
 - [x] **Day 5 (Dec 5):** A/B split-screen mode, full `N=10` benchmarks, `/benchmark` page, single-host packaging, screenshots & demo script (`day-5`)
-- [ ] **Day 6 (Dec 6):** Final buffer & public URL verification (`day-6`)
+- [x] **Day 6 (Dec 6):** Multi-font typography (`Space Grotesk` / `Plus Jakarta Sans` / `JetBrains Mono`) & light-green/white glassmorphism foundation (`day-6`)
+- [x] **Day 7 (Dec 7):** Glassmorphic Inspector, A/B, & Benchmark UI polish, live pipeline HUD, E2E verification & refreshed screenshots (`day-7`)
 
 ---
 

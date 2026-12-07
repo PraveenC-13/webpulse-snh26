@@ -150,3 +150,22 @@
 - **Unit Tests:** 6 files, 15 tests passing (`vitest run`).
 - **Playwright E2E:** 2 specs (`smoke.spec.ts`, `offline-outbox.spec.ts`) passing (`9.7s`).
 - **Production Verification:** Verified `/`, `/ab`, and `/benchmark` live on single-host Fastify (`http://127.0.0.1:3001`) with zero page errors.
+
+---
+
+## Day 6 — Dec 6, 2026: Typography System & Light Mint-White Glassmorphism Foundation
+
+### What Was Built
+
+- **Multi-Font Typography (`apps/web/index.html`, `index.css`):** Integrated `Space Grotesk` (geometric display headings), `Plus Jakarta Sans` (clean UI copy), and `JetBrains Mono` (telemetry counters, badges, and logs).
+- **Light-Green & White Glassmorphism Theme (`index.css`):** Replaced the dark palette with a luminous white-to-mint atmospheric radial mesh background paired with `.glass-card`, `.glass-subtle`, and `.glass-nav` frosted translucent surfaces (`backdrop-filter: blur(20px) saturate(165%)`).
+- **Core Component & Media Redesign:** Updated `apps/server/src/routes/media.ts` SVG camera frames, `TransitMap.tsx`, `MediaFeed.tsx`, `MetricsBar.tsx`, and `ChaosControls.tsx` for cohesive light-emerald contrast.
+
+---
+
+## Day 7 — Dec 7, 2026: Glassmorphic Inspector, A/B & Benchmark Polish and Verification
+
+### What Was Built
+
+- **Inspector, Feeds & Hero Views:** Upgraded `InspectorPanel.tsx` (adding an emerald area-gradient fill to the Predicted-vs-Actual RTT SVG chart), `AlertsFeed.tsx`, `IncidentForm.tsx`, `ABSplitPage.tsx`, `BenchmarkPage.tsx`, and `App.tsx` (adding the live 4-stage Predictive Control Loop pipeline banner).
+- **Refreshed Screenshots & Verification:** Re-verified `lint`, `format:check`, `typecheck`, `15` Vitest unit tests, production build (`312.60 kB` / `92.06 kB` gzip), `2` Playwright E2E tests (`10.3s`), and updated `docs/screenshots/{dashboard,ab-split,benchmark}.png`.

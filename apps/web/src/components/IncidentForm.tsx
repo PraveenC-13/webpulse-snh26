@@ -58,18 +58,18 @@ export function IncidentForm({ routes, incidents, queuedCount = 0, onSubmit }: I
   };
 
   return (
-    <section className="rounded-xl border border-slate-800 bg-slate-900/75 p-4 shadow-lg">
+    <section className="glass-card rounded-2xl p-4">
       <div className="mb-3 flex items-center justify-between gap-2">
         <div>
-          <h2 className="text-sm font-semibold tracking-wide text-slate-100 uppercase">
+          <h2 className="font-display text-sm font-bold tracking-wide text-emerald-950 uppercase">
             Incident Dispatch Form
           </h2>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-600">
             Critical operator actions — must survive network degradation
           </p>
         </div>
         {queuedCount > 0 && (
-          <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-300">
+          <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 font-mono text-[10px] font-bold text-amber-800">
             <Clock className="h-3 w-3" />
             {queuedCount} queued
           </span>
@@ -78,7 +78,7 @@ export function IncidentForm({ routes, incidents, queuedCount = 0, onSubmit }: I
 
       <form onSubmit={handleSubmit} className="space-y-3">
         <div>
-          <label htmlFor="inc-title" className="mb-1 block text-xs text-slate-300">
+          <label htmlFor="inc-title" className="mb-1 block text-xs font-medium text-slate-700">
             Incident Summary
           </label>
           <input
@@ -88,20 +88,20 @@ export function IncidentForm({ routes, incidents, queuedCount = 0, onSubmit }: I
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="e.g. Track switch timeout at Tech Park"
-            className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none"
+            className="w-full rounded-xl border border-emerald-200 bg-white/85 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none"
           />
         </div>
 
         <div className="grid grid-cols-2 gap-2.5">
           <div>
-            <label htmlFor="inc-route" className="mb-1 block text-xs text-slate-300">
+            <label htmlFor="inc-route" className="mb-1 block text-xs font-medium text-slate-700">
               Corridor
             </label>
             <select
               id="inc-route"
               value={routeId}
               onChange={(e) => setRouteId(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-2 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
+              className="w-full rounded-xl border border-emerald-200 bg-white/85 px-2.5 py-2 text-xs font-medium text-slate-900 focus:border-emerald-500 focus:outline-none"
             >
               {routes.map((r) => (
                 <option key={r.id} value={r.id}>
@@ -111,14 +111,14 @@ export function IncidentForm({ routes, incidents, queuedCount = 0, onSubmit }: I
             </select>
           </div>
           <div>
-            <label htmlFor="inc-sev" className="mb-1 block text-xs text-slate-300">
+            <label htmlFor="inc-sev" className="mb-1 block text-xs font-medium text-slate-700">
               Severity
             </label>
             <select
               id="inc-sev"
               value={severity}
               onChange={(e) => setSeverity(e.target.value as AlertSeverity)}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-2 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
+              className="w-full rounded-xl border border-emerald-200 bg-white/85 px-2.5 py-2 text-xs font-medium text-slate-900 focus:border-emerald-500 focus:outline-none"
             >
               <option value="info">Info</option>
               <option value="warning">Warning</option>
@@ -128,7 +128,7 @@ export function IncidentForm({ routes, incidents, queuedCount = 0, onSubmit }: I
         </div>
 
         <div>
-          <label htmlFor="inc-desc" className="mb-1 block text-xs text-slate-300">
+          <label htmlFor="inc-desc" className="mb-1 block text-xs font-medium text-slate-700">
             Operator Notes
           </label>
           <textarea
@@ -137,14 +137,14 @@ export function IncidentForm({ routes, incidents, queuedCount = 0, onSubmit }: I
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Optional field notes or dispatch instructions..."
-            className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none"
+            className="w-full rounded-xl border border-emerald-200 bg-white/85 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none"
           />
         </div>
 
         <button
           type="submit"
           disabled={submitting || !title.trim()}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-sky-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-sky-500 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-3 py-2.5 text-xs font-semibold text-white shadow-sm shadow-emerald-600/25 transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Send className="h-3.5 w-3.5" />
           {submitting ? 'Dispatching...' : 'Submit Incident Report'}
@@ -152,12 +152,12 @@ export function IncidentForm({ routes, incidents, queuedCount = 0, onSubmit }: I
 
         {feedback && (
           <div
-            className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-xs ${
+            className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-medium ${
               feedback.kind === 'ok'
-                ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+                ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
                 : feedback.kind === 'queued'
-                  ? 'border-amber-500/30 bg-amber-500/10 text-amber-300'
-                  : 'border-rose-500/30 bg-rose-500/10 text-rose-300'
+                  ? 'border-amber-200 bg-amber-50 text-amber-800'
+                  : 'border-rose-200 bg-rose-50 text-rose-700'
             }`}
           >
             {feedback.kind === 'ok' ? (
@@ -173,22 +173,22 @@ export function IncidentForm({ routes, incidents, queuedCount = 0, onSubmit }: I
       </form>
 
       {incidents.length > 0 && (
-        <div className="mt-4 border-t border-slate-800 pt-3">
-          <div className="mb-2 text-[11px] font-semibold tracking-wide text-slate-400 uppercase">
+        <div className="mt-4 border-t border-emerald-100 pt-3">
+          <div className="mb-2 text-[11px] font-bold tracking-wide text-slate-500 uppercase">
             Recent Dispatches ({incidents.length})
           </div>
           <div className="space-y-1.5">
             {incidents.slice(0, 3).map((inc) => (
               <div
                 key={inc.id}
-                className="flex items-center justify-between rounded border border-slate-800 bg-slate-950/70 px-2.5 py-1.5 text-xs"
+                className="glass-subtle flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs"
               >
-                <span className="truncate font-medium text-slate-200">{inc.title}</span>
+                <span className="truncate font-semibold text-slate-800">{inc.title}</span>
                 <span
-                  className={`ml-2 shrink-0 rounded px-1.5 py-0.5 font-mono text-[10px] ${
+                  className={`ml-2 shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
                     inc.status === 'QUEUED_OUTBOX'
-                      ? 'bg-amber-500/15 text-amber-300'
-                      : 'bg-emerald-500/15 text-emerald-300'
+                      ? 'bg-amber-100 text-amber-800'
+                      : 'bg-emerald-100 text-emerald-800'
                   }`}
                 >
                   {inc.status}

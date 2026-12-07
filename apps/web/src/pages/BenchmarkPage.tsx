@@ -77,7 +77,7 @@ export function BenchmarkPage() {
 
   if (loading) {
     return (
-      <div className="rounded-xl border border-slate-800 bg-slate-900/75 p-8 text-center text-sm text-slate-400">
+      <div className="glass-card rounded-2xl p-8 text-center text-sm text-slate-600">
         Loading benchmark report...
       </div>
     );
@@ -85,8 +85,8 @@ export function BenchmarkPage() {
 
   if (error || !report) {
     return (
-      <div className="rounded-xl border border-amber-500/30 bg-amber-950/20 p-6 text-center">
-        <p className="text-sm text-amber-200">{error}</p>
+      <div className="glass-card rounded-2xl border-amber-300 bg-amber-50/70 p-6 text-center">
+        <p className="text-sm font-medium text-amber-900">{error}</p>
       </div>
     );
   }
@@ -115,14 +115,16 @@ export function BenchmarkPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-900/80 p-4">
-        <div className="flex items-center gap-2.5">
-          <BarChart3 className="h-5 w-5 text-sky-400" />
+      <div className="glass-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4">
+        <div className="flex items-center gap-3">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+            <BarChart3 className="h-5 w-5" />
+          </div>
           <div>
-            <h2 className="text-sm font-bold text-white uppercase">
+            <h2 className="font-display text-sm font-bold text-emerald-950 uppercase">
               Automated Playwright Benchmark Results
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-600">
               {report.runsPerMode} runs per scenario &amp; mode · Generated{' '}
               {new Date(report.generatedAt).toLocaleString()}
             </p>
@@ -131,7 +133,7 @@ export function BenchmarkPage() {
         <button
           type="button"
           onClick={load}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700"
+          className="glass-subtle inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold text-emerald-900 hover:bg-emerald-50"
         >
           <RefreshCw className="h-3.5 w-3.5" /> Refresh
         </button>
@@ -139,34 +141,34 @@ export function BenchmarkPage() {
 
       {/* Summary KPIs */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="rounded-xl border border-slate-800 bg-slate-900/75 p-4">
-          <div className="text-xs text-slate-400">Failed Requests (Mean)</div>
-          <div className="mt-1 font-mono text-xl font-bold text-emerald-400 tabular-nums">
+        <div className="glass-card rounded-2xl p-4">
+          <div className="text-xs font-medium text-slate-500">Failed Requests (Mean)</div>
+          <div className="mt-1 font-mono text-xl font-bold text-emerald-700 tabular-nums">
             {avgFailedWp.toFixed(1)}{' '}
-            <span className="text-xs font-normal text-slate-400">
+            <span className="text-xs font-normal text-slate-500">
               vs {avgFailedBase.toFixed(1)} baseline
             </span>
           </div>
         </div>
-        <div className="rounded-xl border border-slate-800 bg-slate-900/75 p-4">
-          <div className="text-xs text-slate-400">Payload Transferred (Mean)</div>
-          <div className="mt-1 font-mono text-xl font-bold text-sky-400 tabular-nums">
+        <div className="glass-card rounded-2xl p-4">
+          <div className="text-xs font-medium text-slate-500">Payload Transferred (Mean)</div>
+          <div className="mt-1 font-mono text-xl font-bold text-teal-700 tabular-nums">
             {(avgBytesWp / 1024).toFixed(1)} KB{' '}
-            <span className="text-xs font-normal text-slate-400">
+            <span className="text-xs font-normal text-slate-500">
               vs {(avgBytesBase / 1024).toFixed(1)} KB
             </span>
           </div>
         </div>
-        <div className="rounded-xl border border-slate-800 bg-slate-900/75 p-4">
-          <div className="text-xs text-slate-400">Lost User Actions (WebPulse)</div>
-          <div className="mt-1 flex items-center gap-1.5 font-mono text-xl font-bold text-emerald-400 tabular-nums">
+        <div className="glass-card rounded-2xl p-4">
+          <div className="text-xs font-medium text-slate-500">Lost User Actions (WebPulse)</div>
+          <div className="mt-1 flex items-center gap-1.5 font-mono text-xl font-bold text-emerald-700 tabular-nums">
             <CheckCircle2 className="h-5 w-5" />
             {totalLostWp.toFixed(1)}
           </div>
         </div>
-        <div className="rounded-xl border border-slate-800 bg-slate-900/75 p-4">
-          <div className="text-xs text-slate-400">Mean Predictor Lead Time</div>
-          <div className="mt-1 font-mono text-xl font-bold text-amber-400 tabular-nums">
+        <div className="glass-card rounded-2xl p-4">
+          <div className="text-xs font-medium text-slate-500">Mean Predictor Lead Time</div>
+          <div className="mt-1 font-mono text-xl font-bold text-amber-600 tabular-nums">
             {avgLead.toFixed(1)}s
           </div>
         </div>
@@ -174,8 +176,8 @@ export function BenchmarkPage() {
 
       {/* Visual Comparison Bars */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <section className="rounded-xl border border-slate-800 bg-slate-900/75 p-4">
-          <h3 className="mb-3 text-xs font-semibold tracking-wide text-slate-200 uppercase">
+        <section className="glass-card rounded-2xl p-4">
+          <h3 className="font-display mb-3 text-xs font-bold tracking-wide text-emerald-950 uppercase">
             Failed Requests per Scenario (Lower is Better)
           </h3>
           <div className="space-y-3">
@@ -187,7 +189,7 @@ export function BenchmarkPage() {
               );
               return (
                 <div key={id} className="space-y-1 text-xs">
-                  <div className="flex justify-between font-mono text-[11px] text-slate-300">
+                  <div className="flex justify-between font-mono text-[11px] font-medium text-slate-700">
                     <span>{id}</span>
                     <span>
                       Base {baseline?.failedRequests.mean ?? 0} vs WP{' '}
@@ -195,17 +197,17 @@ export function BenchmarkPage() {
                     </span>
                   </div>
                   <div className="space-y-1">
-                    <div className="h-2 w-full rounded bg-slate-800">
+                    <div className="h-2.5 w-full rounded-full bg-emerald-100/70">
                       <div
-                        className="h-2 rounded bg-rose-500"
+                        className="h-2.5 rounded-full bg-rose-500"
                         style={{
                           width: `${((baseline?.failedRequests.mean ?? 0) / maxFail) * 100}%`,
                         }}
                       />
                     </div>
-                    <div className="h-2 w-full rounded bg-slate-800">
+                    <div className="h-2.5 w-full rounded-full bg-emerald-100/70">
                       <div
-                        className="h-2 rounded bg-emerald-500"
+                        className="h-2.5 rounded-full bg-emerald-500"
                         style={{
                           width: `${((webpulse?.failedRequests.mean ?? 0) / maxFail) * 100}%`,
                         }}
@@ -218,8 +220,8 @@ export function BenchmarkPage() {
           </div>
         </section>
 
-        <section className="rounded-xl border border-slate-800 bg-slate-900/75 p-4">
-          <h3 className="mb-3 text-xs font-semibold tracking-wide text-slate-200 uppercase">
+        <section className="glass-card rounded-2xl p-4">
+          <h3 className="font-display mb-3 text-xs font-bold tracking-wide text-emerald-950 uppercase">
             Bytes Transferred KB (Lower is Better)
           </h3>
           <div className="space-y-3">
@@ -231,7 +233,7 @@ export function BenchmarkPage() {
               );
               return (
                 <div key={id} className="space-y-1 text-xs">
-                  <div className="flex justify-between font-mono text-[11px] text-slate-300">
+                  <div className="flex justify-between font-mono text-[11px] font-medium text-slate-700">
                     <span>{id}</span>
                     <span>
                       Base {((baseline?.bytesTransferred.mean ?? 0) / 1024).toFixed(1)}KB vs WP{' '}
@@ -239,17 +241,17 @@ export function BenchmarkPage() {
                     </span>
                   </div>
                   <div className="space-y-1">
-                    <div className="h-2 w-full rounded bg-slate-800">
+                    <div className="h-2.5 w-full rounded-full bg-emerald-100/70">
                       <div
-                        className="h-2 rounded bg-rose-500"
+                        className="h-2.5 rounded-full bg-rose-500"
                         style={{
                           width: `${((baseline?.bytesTransferred.mean ?? 0) / maxB) * 100}%`,
                         }}
                       />
                     </div>
-                    <div className="h-2 w-full rounded bg-slate-800">
+                    <div className="h-2.5 w-full rounded-full bg-emerald-100/70">
                       <div
-                        className="h-2 rounded bg-sky-500"
+                        className="h-2.5 rounded-full bg-teal-500"
                         style={{
                           width: `${((webpulse?.bytesTransferred.mean ?? 0) / maxB) * 100}%`,
                         }}
@@ -264,10 +266,10 @@ export function BenchmarkPage() {
       </div>
 
       {/* Full Table */}
-      <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/75 p-4">
+      <div className="glass-card overflow-x-auto rounded-2xl p-4">
         <table className="w-full text-left font-mono text-xs">
           <thead>
-            <tr className="border-b border-slate-800 text-[11px] text-slate-400 uppercase">
+            <tr className="border-b border-emerald-200 text-[11px] font-bold text-emerald-900 uppercase">
               <th className="py-2 pr-3">Scenario</th>
               <th className="py-2 pr-3">Mode</th>
               <th className="py-2 pr-3">Failed (mean/p95)</th>
@@ -278,13 +280,13 @@ export function BenchmarkPage() {
               <th className="py-2 pr-3">Predictor P / R / Lead</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800/70">
+          <tbody className="divide-y divide-emerald-100">
             {report.summaries.map((s) => (
-              <tr key={`${s.scenarioId}-${s.mode}`} className="text-slate-200">
-                <td className="py-2 pr-3">{s.scenarioId}</td>
+              <tr key={`${s.scenarioId}-${s.mode}`} className="text-slate-800">
+                <td className="py-2 pr-3 font-semibold">{s.scenarioId}</td>
                 <td
                   className={`py-2 pr-3 font-bold ${
-                    s.mode === 'webpulse' ? 'text-emerald-400' : 'text-rose-400'
+                    s.mode === 'webpulse' ? 'text-emerald-700' : 'text-rose-600'
                   }`}
                 >
                   {s.mode}
